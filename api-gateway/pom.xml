@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!--
+      ============================================================
+      Spring Boot Parent
+      ============================================================
+      Spring Boot 3.3.x is the target line for the LMS project and
+      is compatible with the Spring Cloud 2023.0.x (Leyton) release
+      train imported in dependencyManagement below.
+    -->
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.3.5</version>
+        <relativePath/>
+    </parent>
+
+    <!--
+      ============================================================
+      Project Coordinates
+      ============================================================
+    -->
+    <groupId>com.tcs.lms</groupId>
+    <artifactId>api-gateway</artifactId>
+    <version>1.0.0</version>
+    <name>api-gateway</name>
+    <description>API Gateway for the LMS microservice platform (port 8080)</description>
+
+    <!--
+      ============================================================
+      Build Properties
+      ============================================================
+      * Java 21 is the mandated runtime/target for the LMS project.
+      * Spring Cloud 2023.0.x supports Spring Boot 3.3.x.
+    -->
+    <properties>
+        <java.version>21</java.version>
+        <spring-cloud.version>2023.0.3</spring-cloud.version>
+    </properties>
+
+    <dependencies>
+
+        <!--
+          Spring Cloud Gateway (Reactive / WebFlux)
+          =========================================
+          Core routing engine. IMPORTANT: Gateway is built on the
+          reactive Netty/WebFlux stack. Do NOT add spring-boot-starter-web
+          (Servlet stack) to this module - the two stacks conflict and the
+          application will fail to start. All custom code here must be
+          non-blocking (WebClient, Mono/Flux).
+        -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-gateway</artifactId>
+        </dependency>
+
+        <!--
+          Eureka Discovery Client
+          =======================
+          Registers the Gateway with Eureka and lets it resolve lb://
+          URIs to live service instances (with client-side load balancing).
+        -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-netflix-eureka-client</artifactId>
+        </dependency>
+
+        <!--
+          Spring Cloud LoadBalancer
+          =========================
+          Provides the client-side round-robin selection behind lb:// URIs
+          (e.g. Catalogue Service on :8081 and :8082). Usually pulled in
+          transitively, declared explicitly for clarity.
+        -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-loadbalancer</artifactId>
+        </dependency>
+
+        <!--
+          Spring Boot Actuator
+          ====================
+          Operational endpoints (health, info, gateway routes) for
+          monitoring the Gateway in a running environment.
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+
+        <!--
+          Springdoc OpenAPI - WebFlux UI
+          ==============================
+          Serves the aggregated Swagger UI at /swagger-ui.html. The WebFlux
+          flavour is required because the Gateway is reactive. Individual
+          services expose their own /v3/api-docs which this UI aggregates
+          via the dropdown configured in application.properties.
+        -->
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webflux-ui</artifactId>
+            <version>2.6.0</version>
+        </dependency>
+
+        <!--
+          Lombok
+          ======
+          Boilerplate reduction. Optional so it is not transitively
+          inherited; excluded from the repackaged jar below.
+        -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <!--
+          Spring Boot DevTools
+          ====================
+          Dev-only auto-restart / LiveReload. Never packaged into the
+          production fat jar.
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-devtools</artifactId>
+            <scope>runtime</scope>
+            <optional>true</optional>
+        </dependency>
+
+        <!--
+          Test Scope
+          ==========
+          Boot test starter + Reactor test utilities for verifying
+          reactive components (filters return Mono<Void>).
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.projectreactor</groupId>
+            <artifactId>reactor-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+    </dependencies>
+
+    <!--
+      ============================================================
+      Spring Cloud Dependency Management (BOM)
+      ============================================================
+    -->
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>org.springframework.cloud</groupId>
+                <artifactId>spring-cloud-dependencies</artifactId>
+                <version>${spring-cloud.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <excludes>
+                        <exclude>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                        </exclude>
+                    </excludes>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>

@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!--
+      ============================================================
+      Spring Boot Parent
+      ============================================================
+      Provides curated, version-managed dependencies and sensible
+      plugin defaults. Spring Boot 3.3.x is the target line for the
+      LMS project and is compatible with the Spring Cloud 2023.0.x
+      (Leyton) release train used below.
+    -->
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.3.5</version>
+        <relativePath/> <!-- look up parent from repository -->
+    </parent>
+
+    <!--
+      ============================================================
+      Project Coordinates
+      ============================================================
+    -->
+    <groupId>com.tcs.lms</groupId>
+    <artifactId>eureka-server</artifactId>
+    <version>1.0.0</version>
+    <name>eureka-server</name>
+    <description>Eureka Service Registry for the LMS microservice platform (port 8761)</description>
+
+    <!--
+      ============================================================
+      Build Properties
+      ============================================================
+      * Java 21 is the mandated runtime/target for the LMS project.
+      * Spring Cloud 2023.0.x is the release train that supports
+        Spring Boot 3.3.x (verified against the official Spring
+        Cloud compatibility matrix).
+    -->
+    <properties>
+        <java.version>21</java.version>
+        <spring-cloud.version>2023.0.3</spring-cloud.version>
+    </properties>
+
+    <dependencies>
+
+        <!--
+          Spring Cloud Netflix Eureka Server
+          ==================================
+          Turns this application into a service registry. Activated by
+          the @EnableEurekaServer annotation on the main class. Bundles
+          a lightweight dashboard available at the root context path.
+        -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-netflix-eureka-server</artifactId>
+        </dependency>
+
+        <!--
+          Spring Boot Actuator
+          ====================
+          Exposes operational endpoints (health, info, etc.). Useful for
+          readiness/liveness style checks in a production deployment and
+          for verifying the registry is up without parsing the dashboard.
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+
+        <!--
+          Lombok
+          ======
+          Reduces boilerplate (getters/setters/builders/constructors).
+          Marked optional so it is NOT transitively inherited by any
+          module that depends on this artifact, and excluded from the
+          repackaged jar via the spring-boot-maven-plugin config below.
+        -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <!--
+          Spring Boot DevTools
+          ====================
+          Developer-only convenience: automatic restart and LiveReload.
+          Scoped 'runtime' + optional so it is never packaged into the
+          production fat jar (Spring Boot also disables it automatically
+          when running from a fully packaged jar).
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-devtools</artifactId>
+            <scope>runtime</scope>
+            <optional>true</optional>
+        </dependency>
+
+        <!--
+          Test Scope
+          ==========
+          Standard Boot test starter (JUnit 5, AssertJ, Mockito, etc.).
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+    </dependencies>
+
+    <!--
+      ============================================================
+      Spring Cloud Dependency Management (BOM)
+      ============================================================
+      Imports the Spring Cloud release-train BOM so individual
+      spring-cloud-* dependencies above do not need explicit
+      versions and stay mutually compatible.
+    -->
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>org.springframework.cloud</groupId>
+                <artifactId>spring-cloud-dependencies</artifactId>
+                <version>${spring-cloud.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <!-- Keep Lombok out of the final repackaged artifact. -->
+                    <excludes>
+                        <exclude>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                        </exclude>
+                    </excludes>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>

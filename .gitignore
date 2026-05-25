@@ -1,0 +1,28 @@
+# Maven
+target/
+*.jar
+*.war
+
+# IDE
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Data folders (H2 databases)
+data/
+
+# Logs
+*.log
+
+.metadata/
+.settings/
+.gradle/
+bin/
+build/
+*.class
