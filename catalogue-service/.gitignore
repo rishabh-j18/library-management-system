@@ -1,0 +1,23 @@
+# ---- Maven ----
+target/
+dependency-reduced-pom.xml
+
+# ---- H2 file database ----
+data/
+*.mv.db
+*.trace.db
+
+# ---- IDE ----
+.idea/
+*.iml
+.settings/
+.project
+.classpath
+bin/
+.vscode/
+
+# ---- Logs & OS ----
+*.log
+logs/
+.DS_Store
+Thumbs.db
